@@ -10,10 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="Bolão Rodada">
 <title>Bolão do Brasileirão 2026</title>
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #020617; overflow: hidden; }
-  /* Celular: respeita o notch e a barra de baixo do iPhone (a faixa fica na mesma cor do site).
-     Computador: as margens são zero, então o site ocupa a tela inteira, de qualquer tamanho. */
-  iframe {
+  html, body { margin: 0; padding: 0; background: #020617; }
+
+  /* Computador (e enquanto carrega): o site ocupa a tela inteira, de qualquer tamanho. */
+  html:not(.rolavel), html:not(.rolavel) body { height: 100%; overflow: hidden; }
+  html:not(.rolavel) #bolao {
     position: fixed;
     top: env(safe-area-inset-top, 0px);
     bottom: env(safe-area-inset-bottom, 0px);
@@ -21,14 +22,51 @@
     right: env(safe-area-inset-right, 0px);
     width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    border: 0; background: #020617;
   }
+
+  /* Celular: o site fica do tamanho do conteúdo e quem rola é esta página.
+     Assim a barra do endereço encolhe e a barra de baixo some ao rolar. */
+  html.rolavel body {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  html.rolavel #bolao { display: block; position: static; width: 100%; }
+
+  #bolao { border: 0; background: #020617; }
 </style>
 </head>
 <body>
-<!-- O site fica no Apps Script. Esta página só mostra o site em tela cheia, sem as barras do iPhone. -->
+<!-- O site fica no Apps Script. Esta página só mostra o site em tela cheia. -->
 <!-- Para trocar o site, mude só o endereço abaixo (o link /exec da implantação). -->
-<iframe src="https://script.google.com/macros/s/AKfycbxnCjUiv526hJSooNDP1hH6_u-RX5_FgUqdqzk6BHZe9_BD5ILn-z7D3hcHByHG1TWg/exec"
+<iframe id="bolao"
+        src="https://script.google.com/macros/s/AKfycbxnCjUiv526hJSooNDP1hH6_u-RX5_FgUqdqzk6BHZe9_BD5ILn-z7D3hcHByHG1TWg/exec"
         title="Bolão do Brasileirão" allow="clipboard-write; fullscreen"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById('bolao');
+  var celular = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var fonte = null;
+
+  function enviarViewport() {
+    if (!fonte) return;
+    var r = frame.getBoundingClientRect();
+    try { fonte.postMessage({ tipo: 'bolao-viewport', topo: -r.top, altura: window.innerHeight }, '*'); } catch (e) {}
+  }
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.tipo !== 'bolao-altura') return;
+    if (!/(\.googleusercontent\.com|\.google\.com)$/.test(new URL(e.origin).hostname)) return;
+    if (!celular) return;                      // computador: continua em tela cheia
+    fonte = e.source;
+    document.documentElement.classList.add('rolavel');
+    frame.style.height = Math.max(Number(d.altura) || 0, 300) + 'px';
+    enviarViewport();
+  });
+
+  window.addEventListener('scroll', enviarViewport, { passive: true });
+  window.addEventListener('resize', enviarViewport);
+})();
+</script>
 </body>
 </html>
