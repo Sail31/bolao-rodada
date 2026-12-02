@@ -11,7 +11,18 @@
 <title>Bolão do Brasileirão 2026</title>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #020617; overflow: hidden; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #020617; }
+  /* Celular: respeita o notch e a barra de baixo do iPhone (a faixa fica na mesma cor do site).
+     Computador: as margens são zero, então o site ocupa a tela inteira, de qualquer tamanho. */
+  iframe {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: env(safe-area-inset-left, 0px);
+    right: env(safe-area-inset-right, 0px);
+    width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    border: 0; background: #020617;
+  }
 </style>
 </head>
 <body>
