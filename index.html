@@ -26,9 +26,8 @@
 
   /* Celular: o site fica do tamanho do conteúdo e quem rola é esta página.
      Assim a barra do endereço encolhe e a barra de baixo some ao rolar. */
-  /* Sem espaço em cima: o site passa por trás da barra do relógio/endereço (fica transparente). */
   html.rolavel body {
-    padding: 0 env(safe-area-inset-right, 0px)
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
              env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
   html.rolavel #bolao { display: block; position: static; width: 100%; }
